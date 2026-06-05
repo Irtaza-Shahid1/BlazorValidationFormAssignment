@@ -1,0 +1,110 @@
+@page "/"
+
+<PageTitle>Contact Form Validation</PageTitle>
+
+<section class="form-page">
+    <div class="intro-panel">
+        <p class="label">CONTACT DETAILS</p>
+        <h1>Tell us about yourself</h1>
+        <p class="intro-copy">Complete the short form. Required fields are marked with an asterisk.</p>
+
+        <div class="check-list" aria-hidden="true">
+            <div><span>1</span> Enter your name</div>
+            <div><span>2</span> Add a valid email</div>
+            <div><span>3</span> Submit successfully</div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        @if (isSubmitted)
+        {
+            <div class="success-box" role="status">
+                <div class="success-icon">✓</div>
+                <h2>Form submitted successfully!</h2>
+                <p>Thank you, <strong>@submittedName</strong>. Your details have been received.</p>
+                <button class="secondary-button" type="button" @onclick="StartNewForm">Submit another response</button>
+            </div>
+        }
+        else
+        {
+            <EditForm Model="@contact" OnValidSubmit="SubmitValidForm" OnInvalidSubmit="ShowValidationNotice" FormName="ContactValidationForm">
+                <DataAnnotationsValidator />
+
+                @if (hasInvalidAttempt)
+                {
+                    <div class="form-alert" role="alert">Please correct the highlighted fields before submitting.</div>
+                }
+
+                <div class="name-row">
+                    <div class="field-group">
+                        <label for="firstName">First name <span>*</span></label>
+                        <InputText id="firstName" class="text-input" @bind-Value="contact.FirstName" placeholder="e.g. Ali" autocomplete="given-name" />
+                        <ValidationMessage For="@(() => contact.FirstName)" />
+                    </div>
+
+                    <div class="field-group">
+                        <label for="lastName">Last name <span>*</span></label>
+                        <InputText id="lastName" class="text-input" @bind-Value="contact.LastName" placeholder="e.g. Khan" autocomplete="family-name" />
+                        <ValidationMessage For="@(() => contact.LastName)" />
+                    </div>
+                </div>
+
+                <div class="field-group email-field">
+                    <label for="email">Email address <span>*</span></label>
+                    <InputText id="email" type="email" class="text-input" @bind-Value="contact.Email" placeholder="name@example.com" autocomplete="email" />
+                    <ValidationMessage For="@(() => contact.Email)" />
+                </div>
+
+                <div class="action-row">
+                    <button class="secondary-button" type="button" @onclick="ClearForm">Clear</button>
+                    <button class="submit-button" type="submit">Submit form <span>→</span></button>
+                </div>
+            </EditForm>
+        }
+    </div>
+</section>
+
+@code {
+    private ContactDetails contact = new();
+    private bool hasInvalidAttempt;
+    private bool isSubmitted;
+    private string submittedName = string.Empty;
+
+    private void SubmitValidForm()
+    {
+        submittedName = $"{contact.FirstName.Trim()} {contact.LastName.Trim()}";
+        hasInvalidAttempt = false;
+        isSubmitted = true;
+    }
+
+    private void ShowValidationNotice()
+    {
+        hasInvalidAttempt = true;
+    }
+
+    private void ClearForm()
+    {
+        contact = new ContactDetails();
+        hasInvalidAttempt = false;
+    }
+
+    private void StartNewForm()
+    {
+        contact = new ContactDetails();
+        hasInvalidAttempt = false;
+        isSubmitted = false;
+    }
+
+    private sealed class ContactDetails
+    {
+        [Required(ErrorMessage = "First name is required.")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Last name is required.")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
+    }
+}
